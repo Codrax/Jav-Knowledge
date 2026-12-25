@@ -1,0 +1,13 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+local.properties
+.DS_Store
+# Identity (uuid + pairing key, TLS key) and the owner's knowledge: private, never commit.
+knowledge.conf
+*.p12
+personality.txt
+facts.txt
+knowledge-changes.log
