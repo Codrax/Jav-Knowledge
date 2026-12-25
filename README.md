@@ -13,8 +13,8 @@ It links to the proxy like a device (same TLS + pairing key as Jav-DCM) and offe
 
 ## Run
 ```bash
-./gradlew :knowledge:run --args="--pairing"   # first: prints the block for the proxy's cap.conf
-./gradlew :knowledge:runDebug                 # with the debug window
+./gradlew :service:run --args="--pairing"   # first: prints the block for the proxy's cap.conf
+./gradlew :service:runDebug                 # with the debug window
 ```
 Data lives in `~/.config/jav-knowledge/`: `personality.txt` (how Jav talks) and `facts.txt` (one fact per
 line). Edit them by hand, in the debug window, or by voice ("Jav, remember that…", "Jav, forget…").

@@ -23,4 +23,4 @@ dependencyResolutionManagement {
 // checked out next to this one: ../Jav-DCM.
 includeBuild("../Jav-DCM")
 
-include(":knowledge")
+include(":service")

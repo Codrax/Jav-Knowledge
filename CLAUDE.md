@@ -5,7 +5,7 @@ through the proxy. Architecture: `../CLAUDE.md`. Protocol: **PROTOCOL.md**.
 
 ## Layout
 ```
-knowledge/src/main/kotlin/jav/knowledge/
+service/src/main/kotlin/jav/knowledge/
   KnowledgeStore.kt       personality.txt + facts.txt (hand-editable, watched every 2 s), SHA-256 hash, remember/forget
   KnowledgeCapability.kt  the "knowledge" capability: get {hash} / remember / forget / list
   KnowledgeDebugScreen.kt Compose debug UI (DebugTabs from Jav-DCM): link, personality editor, facts
@@ -16,8 +16,8 @@ treats it as a device. Dials the proxy by default (wss://127.0.0.1:7720/device),
 
 ## Commands
 ```bash
-./gradlew :knowledge:runDebug
-java -cp "$(./gradlew -q :knowledge:printClasspath | tail -1)" jav.knowledge.MainKt --dir /tmp/kn --proxy 127.0.0.1:7721
+./gradlew :service:runDebug
+java -cp "$(./gradlew -q :service:printClasspath | tail -1)" jav.knowledge.MainKt --dir /tmp/kn --proxy 127.0.0.1:7721
 ```
 
 ## Decisions
