@@ -80,6 +80,16 @@ class KnowledgeStore(private val dir: File, private val onChange: (String) -> Un
         onChange("personality changed")
     }
 
+    /** Replaces the facts (the Customize page edits the whole list). Comments in the file stay. */
+    @Synchronized
+    fun setFacts(facts: List<String>) {
+        val comments = factsFile.readLines().filter { it.trim().startsWith("#") }
+        val clean = facts.map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() && !it.startsWith("#") }.distinct()
+        factsFile.writeText((comments + clean).joinToString("\n", postfix = "\n"))
+        reload()
+        onChange("facts replaced (${clean.size})")
+    }
+
     companion object {
         fun hashOf(personality: String, facts: List<String>): String {
             val d = MessageDigest.getInstance("SHA-256").digest((personality + "\n\u0000\n" + facts.joinToString("\n")).toByteArray())

@@ -9,6 +9,7 @@ Platform `knowledge`, one capability `knowledge`:
 | `knowledge.remember` | `fact` | `{remembered, already, facts}` (a fact is one sentence, 3–300 chars; duplicates ignored) |
 | `knowledge.forget` | `fact` | `{forgot: [...]}`: every fact containing that text; error if none |
 | `knowledge.list` | – | `{facts: [...]}` |
+| `knowledge.set` | `personality?, facts?: [..]` | `{hash, facts}`: replaces them (Javy's Customize page; brains hide it from the model) |
 
 `hash`: first 12 bytes (hex) of SHA-256 over the personality and the facts. The proxy keeps the last copy, asks
 at most every 3 s and answers brains with 304 while the hash is unchanged (`../Jav-CAP/PROTOCOL.md`).

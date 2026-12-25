@@ -14,6 +14,7 @@ import jav.dcm.strOrNull
  *   knowledge.remember {fact}  → adds a fact ("Jav, remember that my cat is called Star")
  *   knowledge.forget {fact}    → removes the facts that contain this text
  *   knowledge.list             → the facts
+ *   knowledge.set {personality?, facts?}  → replaces them (the owner's Customize page; hidden from the model)
  */
 class KnowledgeCapability(private val store: KnowledgeStore) :
     Capability("knowledge", "Knowledge & personality", "Who Jav is and what it knows about the owner, shared by every brain") {
@@ -35,5 +36,13 @@ class KnowledgeCapability(private val store: KnowledgeStore) :
             result("forgot" to removed)
         },
         "list" to act { _ -> store.reloadIfChanged(); result("facts" to store.snapshot.value.facts) },
+        "set" to act { a ->
+            a.strOrNull("personality")?.let { require(it.isNotBlank()) { "empty personality" }; store.setPersonality(it) }
+            (a["facts"] as? kotlinx.serialization.json.JsonArray)?.let { arr ->
+                store.setFacts(arr.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content })
+            }
+            val k = store.snapshot.value
+            result("hash" to k.hash, "facts" to k.facts.size)
+        },
     )
 }
