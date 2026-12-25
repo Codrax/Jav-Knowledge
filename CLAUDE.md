@@ -12,7 +12,7 @@ knowledge/src/main/kotlin/jav/knowledge/
   Main.kt                 CLI: --dir, --proxy, --listen, --pairing, --debug-ui, --render-png
 ```
 It is a `DcmEngine` (from `../Jav-DCM`, `includeBuild`) with one capability and platform `knowledge`: the proxy
-treats it as a device. Dials the proxy by default (127.0.0.1:7721), no listening port.
+treats it as a device. Dials the proxy by default (wss://127.0.0.1:7720/device), no listening port.
 
 ## Commands
 ```bash

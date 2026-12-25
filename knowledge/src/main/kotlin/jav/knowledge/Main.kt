@@ -24,7 +24,7 @@ proxy's GET /knowledge?hash= (only when it changed).
 
   --debug-ui              open the realtime debug window
   --dir <folder>          knowledge.conf, personality.txt, facts.txt (default: ~/.config/jav-knowledge)
-  --proxy <host[:port]>   the proxy to dial (default on first start: 127.0.0.1:7721)
+  --proxy <host[:port]>   the proxy to dial (default on first start: 127.0.0.1:7720, its HTTPS port; 7721 = old device port)
   --listen <port>         also wait for the proxy to connect here (default 0 = off)
   --name <name>           name on the proxy (default "knowledge")
   --pairing               print the block for the proxy's cap.conf and exit
@@ -40,10 +40,10 @@ fun main(args: Array<String>) {
     val confFile = File(dir, "knowledge.conf")
     var (config, created) = DcmConfigFile.load(confFile, opts["name"] ?: "knowledge")
     // It connects to the proxy (owner's design): dial by default, no listening port.
-    if (created) config = config.copy(proxyHost = "127.0.0.1", proxyPort = 7721, listenPort = 0)
+    if (created) config = config.copy(proxyHost = "127.0.0.1", proxyPort = 7720, listenPort = 0)
     opts["name"]?.let { config = config.copy(name = it) }
     opts["listen"]?.toIntOrNull()?.let { config = config.copy(listenPort = it) }
-    opts["proxy"]?.let { p -> config = config.copy(proxyHost = p.substringBefore(':'), proxyPort = p.substringAfter(':', "").toIntOrNull() ?: 7721) }
+    opts["proxy"]?.let { p -> config = config.copy(proxyHost = p.substringBefore(':'), proxyPort = p.substringAfter(':', "").toIntOrNull() ?: 7720) }
 
     val changes = File(dir, "knowledge-changes.log")
     lateinit var engine: DcmEngine

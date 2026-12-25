@@ -18,6 +18,6 @@ It links to the proxy like a device (same TLS + pairing key as Jav-DCM) and offe
 ```
 Data lives in `~/.config/jav-knowledge/`: `personality.txt` (how Jav talks) and `facts.txt` (one fact per
 line). Edit them by hand, in the debug window, or by voice ("Jav, remember that…", "Jav, forget…").
-It dials the proxy at `127.0.0.1:7721` by default (`--proxy host:port` for another one).
+It dials the proxy's HTTPS port (`wss://127.0.0.1:7720/device`) by default (`--proxy host:port` for another one).
 
 Protocol: [PROTOCOL.md](PROTOCOL.md).
