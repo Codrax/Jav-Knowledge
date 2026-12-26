@@ -29,12 +29,20 @@ proxy's GET /knowledge?hash= (only when it changed).
   --listen <port>         also wait for the proxy to connect here (default 0 = off)
   --name <name>           name on the proxy (default "knowledge")
   --pairing               print the block for the proxy's cap.conf and exit
+  --update                install the latest GitHub release over this one, then exit (private repo: GH_TOKEN or gh)
+  --version               print the version and exit
   --render-png <file>     after 3 s, render the debug UI offscreen to a PNG and exit
 """
 
 fun main(args: Array<String>) {
     val opts = parseArgs(args)
     if ("help" in opts) { println(USAGE.trimIndent()); return }
+    val version = System.getProperty("jav.version") ?: "dev"
+    if ("version" in opts) { println(version); return }
+    if ("update" in opts) {
+        try { jav.link.SelfUpdate.run("Codrax/Jav-Knowledge", version) } catch (e: Exception) { println("Update failed: ${e.message}"); exitProcess(1) }
+        return
+    }
 
     // A service, not a UI app (owner): its config sits in its own folder, its knowledge in data_knowledge/ next to it.
     val dir = File(opts["dir"] ?: ".").canonicalFile
@@ -121,7 +129,7 @@ private fun moveFromOldConfigDir(dir: File, data: File) {
 }
 
 private fun parseArgs(args: Array<String>): Map<String, String> {
-    val flags = setOf("debug-ui", "help", "pairing", "verbose")
+    val flags = setOf("debug-ui", "help", "update", "version", "pairing", "verbose")
     val out = mutableMapOf<String, String>()
     var i = 0
     while (i < args.size) {

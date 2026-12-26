@@ -31,3 +31,6 @@ java -cp "$(./gradlew -q :service:printClasspath | tail -1)" jav.knowledge.MainK
 - Changes (remember / forget / personality) are logged to `knowledge-changes.log`.
 - Brains save facts on their own (Jav-Brain), with absolute dates; they compress the facts once per hash when
   they outgrow 1/8 of the context.
+- **Releases** (owner): `./gradlew :service:createDistributable`, tar as `jav-knowledge-<v>-linux-x64.tar.gz`,
+  `gh release create v<v>`; `JAV_VERSION` in service/build.gradle.kts. `--update` installs the latest release over the
+  app folder (jav.link.SelfUpdate; private repo → GH_TOKEN / GITHUB_TOKEN or `gh auth token`).
