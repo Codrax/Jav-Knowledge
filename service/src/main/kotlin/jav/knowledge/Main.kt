@@ -88,7 +88,9 @@ fun main(args: Array<String>) {
         println("Rendered $out")
         exitProcess(0)
     }
-    if ("debug-ui" in opts) {
+    // Release builds don't open the debug window (house rule): their launcher sets jav.release.
+    if ("debug-ui" in opts && System.getProperty("jav.release") == "true") println("This is a release build: no debug window (--debug-ui ignored).")
+    if ("debug-ui" in opts && System.getProperty("jav.release") != "true") {
         application {
             Window(onCloseRequest = ::exitApplication, title = "Jav · knowledge · debug", state = rememberWindowState(width = 760.dp, height = 960.dp)) {
                 KnowledgeDebugScreen(engine, store)
