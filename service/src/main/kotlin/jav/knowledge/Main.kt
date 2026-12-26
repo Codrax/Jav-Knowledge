@@ -23,8 +23,9 @@ It links to the proxy (CAP) like a device and offers the "knowledge" capability;
 proxy's GET /knowledge?hash= (only when it changed).
 
   --debug-ui              open the realtime debug window
-  --dir <folder>          knowledge.conf, personality.txt, facts.txt (default: ~/.config/jav-knowledge)
-  --proxy <host[:port]>   the proxy to dial (default on first start: 127.0.0.1:7720, its HTTPS port; 7721 = old device port)
+  --dir <folder>          where knowledge.conf (+ its TLS identity) and data_knowledge/ (personality.txt, facts.txt,
+                          knowledge-changes.log) live (default: the current folder, like the proxy's cap.conf)
+  --proxy <host[:port]>   the proxy to dial (default on first start: 127.0.0.1:7720)
   --listen <port>         also wait for the proxy to connect here (default 0 = off)
   --name <name>           name on the proxy (default "knowledge")
   --pairing               print the block for the proxy's cap.conf and exit
@@ -35,8 +36,11 @@ fun main(args: Array<String>) {
     val opts = parseArgs(args)
     if ("help" in opts) { println(USAGE.trimIndent()); return }
 
-    val dir = File(opts["dir"] ?: defaultDir())
-    dir.mkdirs()
+    // A service, not a UI app (owner): its config sits in its own folder, its knowledge in data_knowledge/ next to it.
+    val dir = File(opts["dir"] ?: ".").canonicalFile
+    val data = File(dir, "data_knowledge")
+    dir.mkdirs(); data.mkdirs()
+    moveFromOldConfigDir(dir, data)
     val confFile = File(dir, "knowledge.conf")
     var (config, created) = DcmConfigFile.load(confFile, opts["name"] ?: "knowledge")
     // It connects to the proxy (owner's design): dial by default, no listening port.
@@ -45,9 +49,9 @@ fun main(args: Array<String>) {
     opts["listen"]?.toIntOrNull()?.let { config = config.copy(listenPort = it) }
     opts["proxy"]?.let { p -> config = config.copy(proxyHost = p.substringBefore(':'), proxyPort = p.substringAfter(':', "").toIntOrNull() ?: 7720) }
 
-    val changes = File(dir, "knowledge-changes.log")
+    val changes = File(data, "knowledge-changes.log")
     lateinit var engine: DcmEngine
-    val store = KnowledgeStore(dir) { what ->
+    val store = KnowledgeStore(data) { what ->
         runCatching { changes.appendText("${Instant.now()}\t$what\n") }
         engine.log(LogLevel.INFO, what)
     }
@@ -60,7 +64,7 @@ fun main(args: Array<String>) {
         engine.log(LogLevel.INFO, "First start: made a new identity in $confFile")
         println("\nAdd this to the proxy's device list (cap.conf):\n\n" + config.proxyEntry())
     }
-    engine.log(LogLevel.INFO, "Knowledge in ${dir.absolutePath}: ${store.snapshot.value.facts.size} facts · hash ${store.snapshot.value.hash}")
+    engine.log(LogLevel.INFO, "Knowledge in ${data.absolutePath}: ${store.snapshot.value.facts.size} facts · hash ${store.snapshot.value.hash}")
 
     // Hand edits of personality.txt / facts.txt.
     CoroutineScope(Dispatchers.IO).launch {
@@ -96,9 +100,23 @@ fun main(args: Array<String>) {
 
 private val isWindows = System.getProperty("os.name").lowercase().contains("win")
 
-private fun defaultDir(): String =
-    if (isWindows) (System.getenv("APPDATA") ?: System.getProperty("user.home")) + "\\jav-knowledge"
-    else (System.getenv("XDG_CONFIG_HOME")?.ifBlank { null } ?: (System.getProperty("user.home") + "/.config")) + "/jav-knowledge"
+/**
+ * Before 2026-12-26 everything lived in ~/.config/jav-knowledge (%APPDATA%\\jav-knowledge). Moves it here once (the
+ * identity too, so the proxy's cap.conf entry stays valid) and removes that folder when it's empty.
+ */
+private fun moveFromOldConfigDir(dir: File, data: File) {
+    val old = File(
+        if (isWindows) (System.getenv("APPDATA") ?: System.getProperty("user.home")) + "\\jav-knowledge"
+        else (System.getenv("XDG_CONFIG_HOME")?.ifBlank { null } ?: (System.getProperty("user.home") + "/.config")) + "/jav-knowledge"
+    )
+    if (!old.isDirectory || old.canonicalFile == dir.canonicalFile || File(dir, "knowledge.conf").exists()) return
+    for (f in old.listFiles().orEmpty()) {
+        val to = File(if (f.name.endsWith(".txt") || f.name.endsWith(".log")) data else dir, f.name)
+        if (!to.exists()) java.nio.file.Files.move(f.toPath(), to.toPath())
+    }
+    if (old.list().isNullOrEmpty()) old.delete()
+    println("Moved ${old.path} to ${dir.path} (data_knowledge/ for the knowledge)")
+}
 
 private fun parseArgs(args: Array<String>): Map<String, String> {
     val flags = setOf("debug-ui", "help", "pairing", "verbose")

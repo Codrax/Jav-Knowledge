@@ -24,7 +24,10 @@ java -cp "$(./gradlew -q :service:printClasspath | tail -1)" jav.knowledge.MainK
 - The server connects to the proxy; clients reach it only through the proxy (owner's design). Brains check by
   hash on every prompt; only changes cross the network.
 - Plain text files, not a database: the owner can read and edit what Jav knows.
-- `knowledge.conf`, `*.p12`, `personality.txt`, `facts.txt`, `knowledge-changes.log` are private: gitignored.
+- Files (owner: a service, so no ~/.config folder): `knowledge.conf` + `knowledge-tls.p12` in the folder it runs from
+  (the repo via Gradle; `--dir` to change), `data_knowledge/` next to them: `personality.txt`, `facts.txt`,
+  `knowledge-changes.log`. A first start moves an old `~/.config/jav-knowledge` here and removes it.
+- `knowledge.conf`, `*.p12`, `data_knowledge/` are private: gitignored. Never commit them.
 - Changes (remember / forget / personality) are logged to `knowledge-changes.log`.
 - Brains save facts on their own (Jav-Brain), with absolute dates; they compress the facts once per hash when
   they outgrow 1/8 of the context.

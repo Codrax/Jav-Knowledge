@@ -45,3 +45,6 @@ tasks.register("printClasspath") {
     dependsOn("jar")
     doLast { println((listOf(jar.get().asFile) + cp.files).joinToString(":")) }
 }
+
+// knowledge.conf and data_knowledge/ are in the folder it runs from: the repo, when run through Gradle.
+afterEvaluate { tasks.withType<JavaExec>().configureEach { workingDir = rootProject.projectDir } }

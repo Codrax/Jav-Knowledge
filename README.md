@@ -16,8 +16,8 @@ It links to the proxy like a device (same TLS + pairing key as Jav-DCM) and offe
 ./gradlew :service:run --args="--pairing"   # first: prints the block for the proxy's cap.conf
 ./gradlew :service:runDebug                 # with the debug window
 ```
-Data lives in `~/.config/jav-knowledge/`: `personality.txt` (how Jav talks) and `facts.txt` (one fact per
-line). Edit them by hand, in the debug window, or by voice ("Jav, remember that…", "Jav, forget…").
+`knowledge.conf` (its identity on the proxy) sits in the folder it runs from (the repo, through Gradle). The knowledge
+is in `data_knowledge/` next to it: `personality.txt` (how Jav talks) and `facts.txt` (one fact per line). Edit them by hand, in the debug window, or by voice ("Jav, remember that…", "Jav, forget…").
 It dials the proxy's HTTPS port (`wss://127.0.0.1:7720/device`) by default (`--proxy host:port` for another one).
 
 Protocol: [PROTOCOL.md](PROTOCOL.md).
