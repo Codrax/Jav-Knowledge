@@ -17,7 +17,7 @@ treats it as a device. Dials the proxy by default (wss://127.0.0.1:7720/device),
 ## Commands
 ```bash
 ./gradlew :service:runDebug
-java -cp "$(./gradlew -q :service:printClasspath | tail -1)" jav.knowledge.MainKt --dir /tmp/kn --proxy 127.0.0.1:7721
+java -cp "$(./gradlew -q :service:printClasspath | tail -1)" jav.knowledge.MainKt --dir /tmp/kn --proxy 127.0.0.1:7720
 ```
 
 ## Decisions
