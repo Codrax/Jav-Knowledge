@@ -64,7 +64,10 @@ fun main(args: Array<String>) {
         engine.log(LogLevel.INFO, what)
     }
     val caps = listOf(KnowledgeCapability(store))
-    if (created) DcmConfigFile.save(confFile, config, caps)
+    // Rewritten when an action isn't in the file yet (owner: every action listed, commented with its default), keeping the values set.
+    val listed = confFile.takeIf { it.isFile }?.readText().orEmpty()
+    val missing = caps.any { c -> c.actions.keys.any { "${c.id}.$it=" !in listed } }
+    if (created || missing) DcmConfigFile.save(confFile, config, caps)
     if ("pairing" in opts) { print(config.proxyEntry()); return }
     val identity = TlsIdentity.loadOrCreate(File(dir, "knowledge-tls.p12"), "jav-knowledge ${config.uuid}")
     engine = DcmEngine(config, identity, "knowledge", caps, saveConfig = { DcmConfigFile.save(confFile, it, caps) })
